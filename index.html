@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearATS — Free ATS Resume Checker & Job Description Match Score</title>
+<meta name="description" content="Free, private ATS resume checker. Paste your resume and a job description to get a match score, missing keywords, impact audit, and structure checks. Your resume never leaves your browser.">
+<meta property="og:title" content="ClearATS — Free ATS Resume Checker">
+<meta property="og:description" content="Match your resume to any job description in seconds. 100% in your browser.">
+<meta name="theme-color" content="#1F3A5F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F3A5F'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%234ade80' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav no-print">
+  <div class="container nav-inner">
+    <a class="brand" href="#top"><span class="logo" aria-hidden="true">✓</span>ClearATS</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#analyzer">Free Analyzer</a>
+      <a href="#toolkit">Toolkit</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-sm btn-primary" href="#analyzer">Check my resume</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero no-print">
+    <div class="container hero-inner">
+      <p class="eyebrow">Free ATS resume checker · No sign-up</p>
+      <h1>See how well your resume matches the job, before you apply.</h1>
+      <p class="lead">Paste your resume and the job description. ClearATS scores the keyword match, audits your impact bullets, and checks ATS structure in seconds.</p>
+      <p class="privacy-badge"><span aria-hidden="true">🔒</span> Your resume never leaves your browser. Everything runs locally on your device.</p>
+    </div>
+  </section>
+
+  <section id="analyzer" class="container analyzer">
+    <div class="inputs no-print">
+      <div class="panel">
+        <div class="panel-head">
+          <label for="resume"><span class="step">1</span> Your resume</label>
+          <label class="file-btn" for="resume-file">Upload .txt / .md</label>
+          <input type="file" id="resume-file" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden>
+        </div>
+        <div id="dropzone" class="dropzone">
+          <textarea id="resume" spellcheck="false" placeholder="Paste your resume text here, or drop a .txt / .md file.&#10;&#10;Tip: copy the text from your Word or PDF resume and paste it here."></textarea>
+          <div class="drop-hint" aria-hidden="true">Drop file to load</div>
+        </div>
+        <div class="panel-foot"><span id="resume-count" class="muted">0 words</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <label for="jd"><span class="step">2</span> Job description</label>
+        </div>
+        <textarea id="jd" spellcheck="false" placeholder="Paste the full job description here, including requirements and responsibilities."></textarea>
+        <div class="panel-foot"><span id="jd-count" class="muted">0 words</span></div>
+      </div>
+    </div>
+
+    <div class="actions no-print">
+      <button id="analyze-btn" class="btn btn-primary btn-lg" type="button">Analyze resume</button>
+      <button id="sample-btn" class="btn btn-secondary btn-lg" type="button">Load Sample Resume &amp; JD</button>
+      <button id="clear-btn" class="btn btn-ghost btn-lg" type="button">Clear</button>
+    </div>
+    <p id="form-msg" class="form-msg no-print" role="status" aria-live="polite"></p>
+
+    <section id="results" class="results" hidden aria-live="polite">
+      <div class="print-only print-header">
+        <h2>ClearATS Resume Audit Report</h2>
+        <p id="print-date" class="muted"></p>
+      </div>
+
+      <div class="score-card">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 120 120" role="img" aria-labelledby="score-title">
+            <title id="score-title">Overall ATS match score</title>
+            <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+            <circle id="ring-fg" class="ring-fg" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="ring-label"><span id="score-num">0</span><small>/100</small></div>
+        </div>
+        <div class="score-meta">
+          <h2>Overall ATS Match Score</h2>
+          <p id="score-verdict" class="verdict"></p>
+          <div class="subscores">
+            <div class="subscore"><div class="sub-head"><span>Keyword match</span><strong id="kw-score">0</strong></div><div class="bar"><div id="kw-bar" class="bar-fill"></div></div><small class="muted">50% of score</small></div>
+            <div class="subscore"><div class="sub-head"><span>Impact &amp; quantification</span><strong id="impact-score">0</strong></div><div class="bar"><div id="impact-bar" class="bar-fill"></div></div><small class="muted">25% of score</small></div>
+            <div class="subscore"><div class="sub-head"><span>Structure &amp; readability</span><strong id="struct-score">0</strong></div><div class="bar"><div id="struct-bar" class="bar-fill"></div></div><small class="muted">25% of score</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Matched keywords <span id="matched-count" class="count-badge good"></span></h3>
+          <p class="muted small">Job description terms found in your resume.</p>
+          <div id="matched-pills" class="pills"></div>
+        </div>
+        <div class="card">
+          <h3>Missing high-priority keywords <span id="missing-count" class="count-badge warn"></span></h3>
+          <p class="muted small">Terms the job emphasizes that your resume doesn't mention. Add only the ones that reflect your real experience.</p>
+          <div id="missing-pills" class="pills"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Impact &amp; quantification audit</h3>
+          <div class="stat-row">
+            <div class="stat"><strong id="bullet-total">0</strong><span>bullets found</span></div>
+            <div class="stat"><strong id="bullet-quant" class="good-text">0</strong><span>with metrics</span></div>
+            <div class="stat"><strong id="bullet-unquant" class="warn-text">0</strong><span>without metrics</span></div>
+          </div>
+          <div class="bar"><div id="quant-bar" class="bar-fill"></div></div>
+          <ul id="impact-notes" class="notes"></ul>
+          <div id="weak-wrap" hidden>
+            <h4>Weak or passive phrasing</h4>
+            <ul id="weak-list" class="notes"></ul>
+          </div>
+        </div>
+        <div class="card">
+          <h3>ATS structure &amp; readability</h3>
+          <ul id="struct-list" class="checks"></ul>
+        </div>
+      </div>
+
+      <div class="results-actions no-print">
+        <button id="print-btn" class="btn btn-secondary" type="button">Print / Save Audit Report</button>
+        <a class="btn btn-primary" href="#toolkit">Get ATS-safe templates &amp; tracker →</a>
+      </div>
+    </section>
+  </section>
+
+  <section id="toolkit" class="toolkit">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The ClearATS Toolkit</p>
+        <h2>2027 ATS-Proof Career &amp; Resume Toolkit</h2>
+        <p class="lead">Everything you need to turn a better match score into interviews: role-specific templates, a job search tracker, and a practical playbook.</p>
+      </div>
+      <div class="product">
+        <div class="product-items">
+          <article class="item">
+            <div class="item-icon" aria-hidden="true">DOC</div>
+            <h3>6 ATS-Safe 2027 Resume Templates (.docx)</h3>
+            <p>Software Engineering, Product &amp; Strategy, Finance &amp; Operations, Marketing &amp; Growth, Sales &amp; Account Executive, and Executive &amp; Leadership. Single-column, standard fonts, no tables or text boxes, with strong quantified sample bullets.</p>
+          </article>
+          <article class="item">
+            <div class="item-icon" aria-hidden="true">XLS</div>
+            <h3>Job Search &amp; Interview Pipeline Tracker (.xlsx)</h3>
+            <p>Dashboard with live response, interview, and offer rates; Applications log with automatic follow-up dates and ATS score column; Networking &amp; Outreach tracker; Offer Comparison calculator for base, bonus, equity, and total comp.</p>
+          </article>
+          <article class="item">
+            <div class="item-icon" aria-hidden="true">PDF</div>
+            <h3>2027 ATS &amp; Interview Playbook (PDF + Markdown)</h3>
+            <p>How ATS parsers score resumes, the 10 formatting traps to avoid, 142 quantified bullet formulas across six fields, non-spammy hiring manager and recruiter outreach templates, and salary negotiation scripts.</p>
+          </article>
+        </div>
+        <aside class="buy-card">
+          <p class="price-label">Launch price</p>
+          <p class="price"><span class="price-now">$29</span> <s class="price-was">$59</s></p>
+          <ul class="buy-points">
+            <li>Instant download after purchase</li>
+            <li>Editable Word, Excel, and PDF files</li>
+            <li>One-time payment, no subscription</li>
+            <li>Works with Word, Google Docs &amp; Sheets</li>
+          </ul>
+          <!-- CHECKOUT: replace href="#checkout-setup" with your Gumroad product URL once live -->
+          <a id="checkout-btn" class="btn btn-primary btn-lg btn-block" href="#checkout-setup">Get the Toolkit — $29</a>
+          <div id="checkout-setup" class="checkout-note">Secure checkout is being connected. Check back shortly.</div>
+          <p class="muted small center">Questions? See the FAQ below.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="faq container">
+    <div class="section-head"><h2>Frequently asked questions</h2></div>
+    <details open><summary>Is my resume uploaded anywhere?</summary><p>No. The analyzer runs entirely in your browser with JavaScript. Your resume and job description are not sent to a server, stored, or shared.</p></details>
+    <details><summary>Which file types can I upload?</summary><p>Plain text (.txt) and Markdown (.md) files. For Word or PDF resumes, open the file, select all text, copy, and paste it into the resume box.</p></details>
+    <details><summary>How is the ATS match score calculated?</summary><p>50% keyword match (important skills and phrases from the job description, weighted by how often and where they appear), 25% impact (share of bullets with measurable results, minus weak phrasing), and 25% structure (standard sections, contact details, length, and formatting red flags).</p></details>
+    <details><summary>Does a high score guarantee an interview?</summary><p>No tool can guarantee that. Every employer configures its systems differently, and people make the final decision. The score is a practical checklist to help you tailor your resume.</p></details>
+    <details><summary>What do I get in the toolkit?</summary><p>Six ATS-safe .docx resume templates, the 2027 Job Search &amp; Interview Pipeline Tracker (.xlsx), the 2027 ATS &amp; Interview Playbook (PDF and Markdown), and a quick-start guide.</p></details>
+    <details><summary>Is it a subscription?</summary><p>No. The toolkit is a one-time purchase of $29 at the launch price.</p></details>
+  </section>
+</main>
+
+<footer class="footer no-print">
+  <div class="container footer-inner">
+    <span>© 2026 ClearATS</span>
+    <span class="muted">Your resume never leaves your browser.</span>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
