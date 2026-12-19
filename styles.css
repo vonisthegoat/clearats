@@ -199,3 +199,21 @@ body.co-open{overflow:hidden}
   .co-tab{font-size:.82rem;padding:9px 4px}
   .co-addr-row .btn{width:100%}
 }
+
+/* Role keyword presets */
+.presets{padding:10px 16px;border-bottom:1px solid var(--line);background:#fbfdff}
+.presets-label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+.preset-chips{display:flex;flex-wrap:wrap;gap:6px}
+.preset-chip{border:1px solid #cbd5e1;background:#fff;color:var(--navy);border-radius:999px;padding:5px 11px;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+.preset-chip:hover{border-color:var(--navy);background:#f1f5fb}
+.preset-chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.preset-note{margin:8px 0 0;font-size:.84rem;color:#334155}
+.preset-note a{font-weight:600}
+
+/* Checkout: 3 payment tabs + Bitcoin */
+.co-tabs{grid-template-columns:repeat(3,1fr)}
+.co-tab{line-height:1.2}
+.co-tab small{font-weight:500;font-size:.76rem;opacity:.85}
+.co-btc{background:#f7931a;color:#fff!important;font-weight:700;padding:12px 18px}
+.co-btc:hover{background:#e0860f}
+.co-panel[hidden]{display:none}

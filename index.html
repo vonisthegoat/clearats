@@ -4,9 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ClearATS — Free ATS Resume Checker & Job Description Match Score</title>
-<meta name="description" content="Free, private ATS resume checker. Paste your resume and a job description to get a match score, missing keywords, impact audit, and structure checks. Your resume never leaves your browser.">
+<meta name="description" content="Free, private ATS resume checker and resume keyword scanner. Paste your resume and a job description (or pick a role preset) to get an ATS match score, missing keywords, impact audit, and structure checks. 100% in your browser.">
+<link rel="canonical" href="https://vonisthegoat.github.io/clearats/">
+<meta name="robots" content="index, follow">
+<meta name="keywords" content="ATS resume checker, free ATS scanner, resume keyword checker, job description match, ATS resume score, resume checker 2027">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ClearATS">
+<meta property="og:url" content="https://vonisthegoat.github.io/clearats/">
 <meta property="og:title" content="ClearATS — Free ATS Resume Checker">
-<meta property="og:description" content="Match your resume to any job description in seconds. 100% in your browser.">
+<meta property="og:description" content="Match your resume to any job description in seconds. ATS score, missing keywords, impact and structure checks. 100% private, in your browser.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ClearATS — Free ATS Resume Checker">
+<meta name="twitter:description" content="Match your resume to any job description in seconds. 100% private, in your browser.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://vonisthegoat.github.io/clearats/#app",
+      "name": "ClearATS — Free ATS Resume Checker",
+      "url": "https://vonisthegoat.github.io/clearats/",
+      "description": "Free, private, browser-based ATS resume checker that scores how well a resume matches a job description and lists missing keywords, impact issues, and ATS structure problems.",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "featureList": ["Resume to job description match score", "Missing keyword detection", "Impact and quantification audit", "ATS structure and readability checks", "One-click role benchmark job descriptions", "Printable audit report"]
+    },
+    {
+      "@type": "Product",
+      "@id": "https://vonisthegoat.github.io/clearats/#toolkit",
+      "name": "ClearATS 2027 ATS-Proof Career & Resume Toolkit",
+      "url": "https://vonisthegoat.github.io/clearats/#toolkit",
+      "description": "Six ATS-safe 2027 resume templates (.docx) for Software Engineering, Product, Finance & Operations, Marketing & Growth, Sales, and Executive roles, a Job Search & Interview Pipeline Tracker (.xlsx), and the 2027 ATS & Interview Playbook (PDF).",
+      "brand": { "@type": "Brand", "name": "ClearATS" },
+      "category": "Career resources",
+      "offers": {
+        "@type": "Offer",
+        "url": "https://vonisthegoat.github.io/clearats/#checkout",
+        "price": "29.00",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
+      }
+    }
+  ]
+}
+</script>
 <meta name="theme-color" content="#1F3A5F">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F3A5F'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%234ade80' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
@@ -51,6 +96,18 @@
       <div class="panel">
         <div class="panel-head">
           <label for="jd"><span class="step">2</span> Job description</label>
+        </div>
+        <div class="presets" role="group" aria-label="Role keyword presets">
+          <span class="presets-label">No job description? Try a 2027 benchmark:</span>
+          <div class="preset-chips">
+            <button type="button" class="preset-chip" data-preset="swe">Software Engineer</button>
+            <button type="button" class="preset-chip" data-preset="pm">Product Manager</button>
+            <button type="button" class="preset-chip" data-preset="fin">Finance &amp; Ops</button>
+            <button type="button" class="preset-chip" data-preset="mkt">Marketing &amp; Growth</button>
+            <button type="button" class="preset-chip" data-preset="sales">Sales / AE</button>
+            <button type="button" class="preset-chip" data-preset="exec">Executive</button>
+          </div>
+          <p id="preset-note" class="preset-note" hidden></p>
         </div>
         <textarea id="jd" spellcheck="false" placeholder="Paste the full job description here, including requirements and responsibilities."></textarea>
         <div class="panel-foot"><span id="jd-count" class="muted">0 words</span></div>
@@ -166,7 +223,7 @@
             <li>Works with Word, Google Docs &amp; Sheets</li>
           </ul>
           <a id="checkout-btn" class="btn btn-primary btn-lg btn-block" href="#checkout" data-checkout>Get the Toolkit — $29</a>
-          <p class="muted small center" style="margin-top:8px">Pay with USDC/SOL (instant download) or request card checkout.</p>
+          <p class="muted small center" style="margin-top:8px">Pay with USDC/SOL or Bitcoin (instant download), or request card checkout.</p>
           <p class="muted small center">Questions? See the FAQ below.</p>
         </aside>
       </div>
@@ -200,8 +257,9 @@
       <p class="co-price"><span class="price-now">$29</span> <s class="price-was">$59</s> <span class="muted small">launch price · one-time</span></p>
     </div>
     <div class="co-tabs" role="tablist" aria-label="Payment method">
-      <button type="button" class="co-tab active" role="tab" id="co-tab-crypto" aria-controls="co-panel-crypto" aria-selected="true">⚡ Crypto · Instant Download</button>
-      <button type="button" class="co-tab" role="tab" id="co-tab-card" aria-controls="co-panel-card" aria-selected="false" tabindex="-1">💳 Card / Apple Pay</button>
+      <button type="button" class="co-tab active" role="tab" id="co-tab-crypto" aria-controls="co-panel-crypto" aria-selected="true">⚡ Solana<br><small>USDC / SOL</small></button>
+      <button type="button" class="co-tab" role="tab" id="co-tab-btc" aria-controls="co-panel-btc" aria-selected="false" tabindex="-1">₿ Bitcoin<br><small>BTC</small></button>
+      <button type="button" class="co-tab" role="tab" id="co-tab-card" aria-controls="co-panel-card" aria-selected="false" tabindex="-1">💳 Card<br><small>/ Apple Pay</small></button>
     </div>
 
     <div class="co-panel" role="tabpanel" id="co-panel-crypto" aria-labelledby="co-tab-crypto">
@@ -221,9 +279,29 @@
       <input type="text" id="co-tx" class="co-input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="e.g. 5Kj3…  (from your wallet's transaction details)">
       <button type="button" class="btn btn-primary btn-block" id="co-verify">Verify &amp; Unlock Instant Download</button>
       <div id="co-status" class="co-status" role="status" aria-live="polite" hidden></div>
-      <div id="co-download-wrap" hidden></div>
       <div id="co-fallback" class="co-fallback" hidden></div>
       <p class="muted small">Payment is checked on the public Solana blockchain. Need help? Email <a href="mailto:h3vvhbmr+clearats@mail.grokbot.com">h3vvhbmr+clearats@mail.grokbot.com</a>.</p>
+    </div>
+
+    <div class="co-panel" role="tabpanel" id="co-panel-btc" aria-labelledby="co-tab-btc" hidden>
+      <h3 class="co-step"><span class="step">1</span> Send $29 in Bitcoin (BTC)</h3>
+      <p class="co-text">Send <strong id="co-btc-amount">≈ 0.00030 BTC</strong> <span id="co-btc-usd" class="muted">($29 worth of BTC)</span> to this Bitcoin address:</p>
+      <div class="co-addr-row">
+        <code id="co-btc-address" class="co-addr">bc1qyrudv78x73yfxxdjya2clvll0th2jzxvnr60kj</code>
+        <button type="button" class="btn btn-secondary btn-sm" id="co-copy-btc">Copy Address</button>
+      </div>
+      <div class="co-pay-actions">
+        <a class="btn co-btc btn-block" id="co-btc-pay" href="bitcoin:bc1qyrudv78x73yfxxdjya2clvll0th2jzxvnr60kj?amount=0.00030000&amp;label=ClearATS&amp;message=ClearATS%202027%20Career%20Toolkit">Open in Bitcoin wallet</a>
+        <p class="muted small center">Use the <strong>Bitcoin</strong> network (native SegWit). A small network fee on top is fine.</p>
+      </div>
+
+      <h3 class="co-step"><span class="step">2</span> Paste your Bitcoin transaction ID to unlock</h3>
+      <label class="co-label" for="co-btc-tx">Bitcoin transaction ID (txid)</label>
+      <input type="text" id="co-btc-tx" class="co-input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="64-character txid, e.g. 4a5e1e4b…  (from your wallet)">
+      <button type="button" class="btn btn-primary btn-block" id="co-btc-verify">Verify &amp; Unlock Instant Download</button>
+      <div id="co-btc-status" class="co-status" role="status" aria-live="polite" hidden></div>
+      <div id="co-btc-fallback" class="co-fallback" hidden></div>
+      <p class="muted small">Payment is checked on the public Bitcoin blockchain (mempool or confirmed). Need help? Email <a href="mailto:h3vvhbmr+clearats@mail.grokbot.com">h3vvhbmr+clearats@mail.grokbot.com</a>.</p>
     </div>
 
     <div class="co-panel" role="tabpanel" id="co-panel-card" aria-labelledby="co-tab-card" hidden>
@@ -233,8 +311,9 @@
         <code id="co-email" class="co-addr">h3vvhbmr+clearats@mail.grokbot.com</code>
         <button type="button" class="btn btn-secondary btn-sm" id="co-copy-email">Copy Email</button>
       </div>
-      <p class="muted small">Prefer instant delivery? Pay with USDC or SOL on the Crypto tab.</p>
+      <p class="muted small">Prefer instant delivery? Pay with Solana (USDC / SOL) or Bitcoin.</p>
     </div>
+    <div id="co-download-wrap" hidden></div>
   </div>
 </div>
 <script src="app.js"></script>

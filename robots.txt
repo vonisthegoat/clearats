@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vonisthegoat.github.io/clearats/sitemap.xml

@@ -79,6 +79,119 @@
     "- Strong communication skills and experience working in Agile teams"
   ].join("\n");
 
+
+  // ---------- role keyword presets (2027 benchmark job descriptions) ----------
+  var PRESETS = {
+    swe: { name: "Software Engineer", template: "Software Engineering", jd: [
+      "Senior Software Engineer (2027 Benchmark)", "",
+      "We are looking for a Senior Software Engineer to design, build, and scale reliable backend services and APIs.", "",
+      "Responsibilities:",
+      "- Design and build microservices and REST APIs in Python, Go, or Java",
+      "- Build event-driven systems with Kafka and improve distributed systems reliability",
+      "- Own CI/CD pipelines and infrastructure as code with Terraform on AWS",
+      "- Improve observability with Datadog or OpenTelemetry and reduce cloud costs",
+      "- Use AI tools and LLMs to accelerate development while maintaining code quality",
+      "- Mentor engineers and partner with product managers in Agile teams", "",
+      "Requirements:",
+      "- 5+ years of software engineering experience",
+      "- Strong Python, Go, SQL, and data structures",
+      "- Hands-on AWS, Docker, Kubernetes, PostgreSQL, and Redis",
+      "- Experience with Kafka, microservices, and distributed systems",
+      "- Experience with CI/CD, Terraform, and observability",
+      "- Strong communication and system design skills"
+    ].join("\n") },
+    pm: { name: "Product Manager", template: "Product & Strategy", jd: [
+      "Senior Product Manager (2027 Benchmark)", "",
+      "We are looking for a Senior Product Manager to own product strategy and roadmap for a B2B SaaS platform.", "",
+      "Responsibilities:",
+      "- Define product strategy, roadmap, and OKRs aligned with business goals",
+      "- Run customer discovery, user research, and usability testing",
+      "- Prioritize features using data analysis, A/B testing, and experimentation",
+      "- Write PRDs and user stories and partner with engineering and design in Agile / Scrum teams",
+      "- Track KPIs such as activation, retention, conversion, and revenue",
+      "- Lead go-to-market launches with marketing, sales, and customer success stakeholders", "",
+      "Requirements:",
+      "- 4+ years of product management experience in SaaS",
+      "- Strong stakeholder management and cross-functional leadership",
+      "- Proficiency with SQL, product analytics (Amplitude, Mixpanel), and Jira",
+      "- Experience with roadmap planning, prioritization frameworks, and A/B testing",
+      "- Experience shipping AI-powered product features",
+      "- Excellent written and verbal communication"
+    ].join("\n") },
+    fin: { name: "Finance & Ops", template: "Finance & Operations", jd: [
+      "Senior Financial Analyst, FP&A & Operations (2027 Benchmark)", "",
+      "We are seeking a Senior Financial Analyst to drive FP&A, budgeting, and operational efficiency.", "",
+      "Responsibilities:",
+      "- Own budgeting, forecasting, and variance analysis across business units",
+      "- Build financial models and monthly reporting for leadership",
+      "- Analyze unit economics, cash flow, and profitability to support strategic decisions",
+      "- Improve operational processes, reduce costs, and automate reporting",
+      "- Partner with accounting on month-end close and reconciliation",
+      "- Prepare board and executive presentations with clear recommendations", "",
+      "Requirements:",
+      "- 3+ years in FP&A, corporate finance, or operations",
+      "- Advanced Excel and financial modeling skills",
+      "- Experience with SQL, Power BI or Tableau, and ERP systems such as NetSuite or SAP",
+      "- Strong understanding of P&L, balance sheet, and cash flow statements",
+      "- Experience with process improvement and KPI dashboards",
+      "- CPA or CFA preferred; detail-oriented with strong communication"
+    ].join("\n") },
+    mkt: { name: "Marketing & Growth", template: "Marketing & Growth", jd: [
+      "Growth Marketing Manager (2027 Benchmark)", "",
+      "We are looking for a Growth Marketing Manager to scale acquisition, activation, and revenue.", "",
+      "Responsibilities:",
+      "- Plan and execute growth experiments across paid, organic, and lifecycle channels",
+      "- Manage paid media campaigns on Google Ads, LinkedIn Ads, and Meta Ads",
+      "- Drive SEO and content marketing strategy to grow organic traffic",
+      "- Build email marketing and marketing automation journeys (HubSpot, Marketo)",
+      "- Run A/B testing and conversion rate optimization on landing pages",
+      "- Report CAC, ROAS, pipeline, and funnel metrics to leadership", "",
+      "Requirements:",
+      "- 3+ years of growth or performance marketing experience",
+      "- Hands-on Google Analytics (GA4), SEO, and marketing automation",
+      "- Strong copywriting, campaign management, and data analysis skills",
+      "- Experience with lead generation, demand generation, and attribution",
+      "- Experience using AI tools for content and campaign optimization",
+      "- Excellent communication and project management"
+    ].join("\n") },
+    sales: { name: "Sales / AE", template: "Sales & Account Executive", jd: [
+      "Account Executive, Mid-Market SaaS (2027 Benchmark)", "",
+      "We are looking for an Account Executive to own the full sales cycle for mid-market accounts.", "",
+      "Responsibilities:",
+      "- Prospect, qualify, and close new business through outbound and inbound pipeline",
+      "- Run discovery calls, product demos, and value-based selling conversations",
+      "- Manage pipeline in Salesforce and forecast accurately",
+      "- Negotiate contracts and consistently meet or exceed quota",
+      "- Partner with sales development, solutions engineering, and customer success",
+      "- Use AI sales tools to research accounts and personalize outreach", "",
+      "Requirements:",
+      "- 2+ years of B2B SaaS sales or account executive experience",
+      "- Track record of quota attainment and pipeline generation",
+      "- Experience with Salesforce, HubSpot, Outreach, or Gong",
+      "- Strong negotiation, presentation, and relationship building skills",
+      "- Experience with MEDDICC or Challenger sales methodologies",
+      "- Excellent communication and objection handling"
+    ].join("\n") },
+    exec: { name: "Executive", template: "Executive & Leadership", jd: [
+      "VP / Director of Operations (2027 Benchmark)", "",
+      "We are seeking an executive leader to drive strategy, operational excellence, and organizational growth.", "",
+      "Responsibilities:",
+      "- Set strategy, annual operating plans, and OKRs for the organization",
+      "- Lead cross-functional teams and develop senior leaders",
+      "- Own P&L, budget management, and resource allocation",
+      "- Drive digital transformation, AI adoption, and change management",
+      "- Build scalable processes, governance, and performance metrics",
+      "- Partner with the board, investors, and executive stakeholders", "",
+      "Requirements:",
+      "- 10+ years of leadership experience with 5+ years managing managers",
+      "- Proven P&L ownership and strategic planning track record",
+      "- Experience leading organizational change and transformation",
+      "- Strong executive communication, stakeholder management, and board reporting",
+      "- Experience with mergers, acquisitions, or scaling operations",
+      "- MBA preferred"
+    ].join("\n") }
+  };
+
   // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
   function words(text) { return (text.match(/[A-Za-z0-9][A-Za-z0-9+#.\-\/']*/g) || []); }
@@ -405,13 +518,39 @@
     reader.readAsText(file);
   }
 
+
+  function applyPreset(key, chip) {
+    var p = PRESETS[key];
+    if (!p) return;
+    jdEl.value = p.jd;
+    Array.prototype.forEach.call(document.querySelectorAll(".preset-chip"), function (c) { c.classList.toggle("active", c === chip); });
+    var usedSample = false;
+    if (!resumeEl.value.trim()) { resumeEl.value = SAMPLE_RESUME; usedSample = true; }
+    setCount();
+    var note = $("preset-note");
+    if (note) {
+      note.innerHTML = "";
+      note.appendChild(document.createTextNode("Loaded the 2027 " + p.name + " benchmark job description" + (usedSample ? " and a sample resume (paste your own to score it)" : "") + ". Matching toolkit template: " + p.template + ". "));
+      var a = document.createElement("a");
+      a.href = "#toolkit"; a.setAttribute("data-checkout", "");
+      a.textContent = "Get the " + p.template + " template in the $29 toolkit →";
+      note.appendChild(a);
+      note.hidden = false;
+    }
+    $("form-msg").textContent = "";
+    run(true);
+  }
+
   function init() {
     resumeEl = $("resume"); jdEl = $("jd");
     resumeEl.addEventListener("input", setCount);
     jdEl.addEventListener("input", setCount);
     $("analyze-btn").addEventListener("click", function () { run(true); });
     $("sample-btn").addEventListener("click", function () { resumeEl.value = SAMPLE_RESUME; jdEl.value = SAMPLE_JD; setCount(); run(true); });
-    $("clear-btn").addEventListener("click", function () { resumeEl.value = ""; jdEl.value = ""; setCount(); $("results").hidden = true; $("form-msg").textContent = ""; });
+    $("clear-btn").addEventListener("click", function () { resumeEl.value = ""; jdEl.value = ""; setCount(); $("results").hidden = true; $("form-msg").textContent = ""; var pn = $("preset-note"); if (pn) pn.hidden = true; Array.prototype.forEach.call(document.querySelectorAll(".preset-chip"), function (c) { c.classList.remove("active"); }); });
+    Array.prototype.forEach.call(document.querySelectorAll(".preset-chip"), function (chip) {
+      chip.addEventListener("click", function () { applyPreset(chip.getAttribute("data-preset"), chip); });
+    });
     $("print-btn").addEventListener("click", function () { window.print(); });
     $("resume-file").addEventListener("change", function (e) { loadFile(e.target.files && e.target.files[0]); e.target.value = ""; });
     var dz = $("dropzone");
@@ -425,7 +564,7 @@
 
   if (typeof window !== "undefined" && typeof document !== "undefined") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
-    window.ClearATS = { analyze: analyze, extractKeywords: extractKeywords, SAMPLE_RESUME: SAMPLE_RESUME, SAMPLE_JD: SAMPLE_JD };
+    window.ClearATS = { analyze: analyze, extractKeywords: extractKeywords, PRESETS: PRESETS, SAMPLE_RESUME: SAMPLE_RESUME, SAMPLE_JD: SAMPLE_JD };
   }
   if (typeof module !== "undefined" && module.exports) module.exports = { analyze: analyze };
 })();
@@ -469,8 +608,9 @@
     } else fallback();
   }
 
+  var TABS = ["crypto", "btc", "card"];
   function setTab(which) {
-    ["crypto", "card"].forEach(function (k) {
+    TABS.forEach(function (k) {
       var tab = $("co-tab-" + k), panel = $("co-panel-" + k), on = k === which;
       tab.classList.toggle("active", on);
       tab.setAttribute("aria-selected", on ? "true" : "false");
@@ -488,6 +628,7 @@
     setTab("crypto");
     restoreUnlock();
     fetchSolPrice();
+    fetchBtcPrice();
     setTimeout(function () { $("co-close").focus(); }, 30);
   }
   function closeModal() {
@@ -657,18 +798,147 @@
     attempt(0);
   }
 
+
+  // ---------- Bitcoin checkout ----------
+  var BTC_ADDR = "bc1qyrudv78x73yfxxdjya2clvll0th2jzxvnr60kj";
+  var BTC_PRICE_USD = 0;          // live BTC/USD from mempool.space; 0 = unknown
+  var BTC_FALLBACK_AMOUNT = 0.00030;
+  var BTC_FALLBACK_MIN_SATS = 25000;
+  var btcPricePromise = null;
+  function fetchBtcPrice(force) {
+    if (btcPricePromise && !force) return btcPricePromise;
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var t = ctrl ? setTimeout(function () { ctrl.abort(); }, 7000) : null;
+    btcPricePromise = fetch("https://mempool.space/api/v1/prices", ctrl ? { signal: ctrl.signal, cache: "no-store" } : { cache: "no-store" })
+      .then(function (r) { if (t) clearTimeout(t); if (!r.ok) throw new Error("price " + r.status); return r.json(); })
+      .then(function (j) {
+        var p = j && Number(j.USD);
+        if (p > 0) {
+          BTC_PRICE_USD = p;
+          var amt = 29 / p;
+          $("co-btc-amount").textContent = "≈ " + amt.toFixed(8).replace(/0+$/, "").replace(/\.$/, "") + " BTC";
+          $("co-btc-usd").textContent = "($29 worth of BTC at $" + Math.round(p).toLocaleString("en-US") + "/BTC)";
+          $("co-btc-pay").href = "bitcoin:" + BTC_ADDR + "?amount=" + amt.toFixed(8) + "&label=ClearATS&message=ClearATS%202027%20Career%20Toolkit";
+        }
+        return BTC_PRICE_USD;
+      })
+      .catch(function () {
+        if (t) clearTimeout(t);
+        btcPricePromise = null;
+        $("co-btc-amount").textContent = "≈ " + BTC_FALLBACK_AMOUNT.toFixed(5) + " BTC";
+        return 0;
+      });
+    return btcPricePromise;
+  }
+
+  function btcStatus(kind, msg) {
+    var s = $("co-btc-status");
+    s.hidden = !msg;
+    s.className = "co-status " + kind;
+    s.textContent = msg || "";
+  }
+
+  function showBtcFallback(txid) {
+    var f = $("co-btc-fallback");
+    f.innerHTML = "";
+    var p = document.createElement("p");
+    p.textContent = "We couldn't reach the Bitcoin network right now. Email us your transaction ID and we'll send your download right away.";
+    var a = document.createElement("a");
+    a.className = "btn btn-secondary btn-block";
+    a.id = "co-btc-fallback-mail";
+    a.href = "mailto:" + SUPPORT + "?subject=" + encodeURIComponent("ClearATS Bitcoin payment verification") +
+      "&body=" + encodeURIComponent("Hi ClearATS, here is my Bitcoin transaction ID for the 2027 Career Toolkit:\n\n" + (txid || ""));
+    a.textContent = "Email transaction ID for manual delivery";
+    f.appendChild(p); f.appendChild(a);
+    f.hidden = false;
+  }
+
+  function checkBtcPayment(tx, price) {
+    var sats = 0;
+    (tx.vout || []).forEach(function (o) {
+      if (o && typeof o.scriptpubkey_address === "string" && o.scriptpubkey_address.toLowerCase() === BTC_ADDR) sats += Number(o.value) || 0;
+    });
+    var confirmed = !!(tx.status && tx.status.confirmed);
+    var state = confirmed ? "confirmed" : "seen in mempool";
+    if (sats <= 0) return { ok: false, reason: "No payment to the ClearATS Bitcoin address was found in this transaction. Make sure you paid bc1qyrudv78x73yfxxdjya2clvll0th2jzxvnr60kj on the Bitcoin network." };
+    var btc = (sats / 1e8).toFixed(8).replace(/0+$/, "");
+    if (price > 0) {
+      var usd = sats / 1e8 * price;
+      if (usd >= 27) return { ok: true, via: btc + " BTC ≈ $" + usd.toFixed(2) + ", " + state };
+      return { ok: false, reason: "This transaction sent " + btc + " BTC (≈ $" + usd.toFixed(2) + ") to the ClearATS address, which is below the required $29. Email us if you believe this is an error." };
+    }
+    if (sats >= BTC_FALLBACK_MIN_SATS) return { ok: true, via: btc + " BTC, " + state };
+    return { ok: false, reason: "This transaction sent " + btc + " BTC to the ClearATS address, which is below the required amount ($29)." };
+  }
+
+  function verifyBtc() {
+    var input = $("co-btc-tx");
+    var raw = (input.value || "").trim();
+    var m = raw.match(/(?:tx\/|txid=)([0-9a-fA-F]{64})/);
+    if (m) raw = m[1];
+    raw = raw.toLowerCase();
+    input.classList.remove("invalid");
+    $("co-btc-fallback").hidden = true;
+    if (!raw) { input.classList.add("invalid"); btcStatus("error", "Please paste your Bitcoin transaction ID."); return; }
+    if (/^(bc1|[13])[a-z0-9]{20,}$/i.test(raw) && !/^[0-9a-f]{64}$/.test(raw)) { input.classList.add("invalid"); btcStatus("error", "That looks like a Bitcoin address, not a transaction ID. Paste the 64-character transaction ID from your wallet's transaction details."); return; }
+    if (!/^[0-9a-f]{64}$/.test(raw)) { input.classList.add("invalid"); btcStatus("error", "That doesn't look like a valid Bitcoin transaction ID. It should be exactly 64 letters (a–f) and numbers."); return; }
+    var btn = $("co-btc-verify");
+    btn.disabled = true; btn.textContent = "Verifying on Bitcoin…";
+    btcStatus("info", "Checking the transaction on the Bitcoin blockchain…");
+    function finish() { btn.disabled = false; btn.textContent = "Verify & Unlock Instant Download"; }
+
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var t = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+    Promise.all([
+      fetch("https://mempool.space/api/tx/" + raw, ctrl ? { signal: ctrl.signal, cache: "no-store" } : { cache: "no-store" }).then(function (r) {
+        if (t) clearTimeout(t);
+        if (r.status === 404) return null;
+        if (r.status === 400) return { invalid: true };
+        if (!r.ok) { var e = new Error("http " + r.status); e.network = true; throw e; }
+        return r.json();
+      }, function (e) { if (t) clearTimeout(t); e.network = true; throw e; }),
+      BTC_PRICE_USD > 0 ? Promise.resolve(BTC_PRICE_USD) : fetchBtcPrice(true)
+    ]).then(function (out) {
+      finish();
+      var tx = out[0], price = out[1] || 0;
+      if (!tx) { btcStatus("error", "Transaction not found on the Bitcoin network yet. If you just paid, wait ~30 seconds and try again, and make sure you copied the transaction ID (not a wallet address)."); return; }
+      if (tx.invalid || !tx.vout) { input.classList.add("invalid"); btcStatus("error", "That transaction ID is not valid."); return; }
+      var res = checkBtcPayment(tx, price);
+      if (res.ok) {
+        btcStatus("success", "Payment verified (" + res.via + "). Thank you! Your download is ready.");
+        try { localStorage.setItem(DL_KEY, "1"); } catch (e) {}
+        showDownload();
+      } else {
+        btcStatus("error", res.reason);
+      }
+    }, function () {
+      finish();
+      btcStatus("error", "We couldn't reach the Bitcoin network to verify your payment. Your payment is safe — use the email option below.");
+      showBtcFallback(raw);
+    });
+  }
+
   function initCheckout() {
     if (!$("checkout-modal")) return;
-    var triggers = document.querySelectorAll("#checkout-btn, [data-checkout], a[href='#checkout'], a[href='#checkout-setup']");
-    Array.prototype.forEach.call(triggers, function (el) { el.addEventListener("click", openModal); });
+    // Delegated so dynamically added checkout links (e.g. role preset note) work too.
+    document.addEventListener("click", function (e) {
+      var el = e.target && e.target.closest ? e.target.closest("#checkout-btn, [data-checkout], a[href='#checkout'], a[href='#checkout-setup']") : null;
+      if (el) openModal(e);
+    });
     $("co-close").addEventListener("click", closeModal);
     $("checkout-modal").addEventListener("click", function (e) { if (e.target === $("checkout-modal")) closeModal(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("checkout-modal").hidden) closeModal(); });
-    $("co-tab-crypto").addEventListener("click", function () { setTab("crypto"); });
-    $("co-tab-card").addEventListener("click", function () { setTab("card"); });
+    TABS.forEach(function (k) { $("co-tab-" + k).addEventListener("click", function () { setTab(k); }); });
     document.querySelector(".co-tabs").addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { var next = $("co-tab-crypto").classList.contains("active") ? "card" : "crypto"; setTab(next); $("co-tab-" + next).focus(); }
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      var cur = 0;
+      TABS.forEach(function (k, i) { if ($("co-tab-" + k).classList.contains("active")) cur = i; });
+      var next = TABS[(cur + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
+      setTab(next); $("co-tab-" + next).focus();
     });
+    $("co-copy-btc").addEventListener("click", function () { copyText(BTC_ADDR, this); });
+    $("co-btc-verify").addEventListener("click", verifyBtc);
+    $("co-btc-tx").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); verifyBtc(); } });
     $("co-copy-addr").addEventListener("click", function () { copyText(WALLET, this); });
     $("co-copy-email").addEventListener("click", function () { copyText(SUPPORT, this); });
     $("co-verify").addEventListener("click", verify);
@@ -677,5 +947,5 @@
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initCheckout); else initCheckout();
-  window.ClearATSCheckout = { checkPayment: checkPayment };
+  window.ClearATSCheckout = { checkPayment: checkPayment, checkBtcPayment: checkBtcPayment };
 })();
