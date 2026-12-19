@@ -165,9 +165,8 @@
             <li>One-time payment, no subscription</li>
             <li>Works with Word, Google Docs &amp; Sheets</li>
           </ul>
-          <!-- CHECKOUT: replace href="#checkout-setup" with your Gumroad product URL once live -->
-          <a id="checkout-btn" class="btn btn-primary btn-lg btn-block" href="#checkout-setup">Get the Toolkit — $29</a>
-          <div id="checkout-setup" class="checkout-note">Secure checkout is being connected. Check back shortly.</div>
+          <a id="checkout-btn" class="btn btn-primary btn-lg btn-block" href="#checkout" data-checkout>Get the Toolkit — $29</a>
+          <p class="muted small center" style="margin-top:8px">Pay with USDC/SOL (instant download) or request card checkout.</p>
           <p class="muted small center">Questions? See the FAQ below.</p>
         </aside>
       </div>
@@ -191,6 +190,53 @@
     <span class="muted">Your resume never leaves your browser.</span>
   </div>
 </footer>
+
+<div id="checkout-modal" class="co-overlay no-print" hidden>
+  <div class="co-modal" role="dialog" aria-modal="true" aria-labelledby="co-title">
+    <button type="button" class="co-close" id="co-close" aria-label="Close checkout">&times;</button>
+    <div class="co-head">
+      <p class="eyebrow">ClearATS 2027 Career Toolkit</p>
+      <h2 id="co-title">Checkout</h2>
+      <p class="co-price"><span class="price-now">$29</span> <s class="price-was">$59</s> <span class="muted small">launch price · one-time</span></p>
+    </div>
+    <div class="co-tabs" role="tablist" aria-label="Payment method">
+      <button type="button" class="co-tab active" role="tab" id="co-tab-crypto" aria-controls="co-panel-crypto" aria-selected="true">⚡ Crypto · Instant Download</button>
+      <button type="button" class="co-tab" role="tab" id="co-tab-card" aria-controls="co-panel-card" aria-selected="false" tabindex="-1">💳 Card / Apple Pay</button>
+    </div>
+
+    <div class="co-panel" role="tabpanel" id="co-panel-crypto" aria-labelledby="co-tab-crypto">
+      <h3 class="co-step"><span class="step">1</span> Send $29 in USDC or SOL (Solana)</h3>
+      <p class="co-text">Send <strong>29 USDC (Solana SPL)</strong> <span id="co-sol-equiv" class="muted">or $29 worth of SOL</span> to this Solana wallet:</p>
+      <div class="co-addr-row">
+        <code id="co-address" class="co-addr">AqvY47ossjGr3XugMT29oPb2sPSZ3ocHJYTiZhX4JbEB</code>
+        <button type="button" class="btn btn-secondary btn-sm" id="co-copy-addr">Copy Address</button>
+      </div>
+      <div class="co-pay-actions">
+        <a class="btn co-phantom btn-block" id="co-solana-pay" href="solana:AqvY47ossjGr3XugMT29oPb2sPSZ3ocHJYTiZhX4JbEB?amount=29&amp;spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amp;label=ClearATS&amp;message=ClearATS%202027%20Career%20Toolkit">Pay 29 USDC with Phantom (Solana Pay)</a>
+        <p class="muted small center">Opens Phantom on mobile or desktop. Use the <strong>Solana</strong> network only.</p>
+      </div>
+
+      <h3 class="co-step"><span class="step">2</span> Paste your transaction signature to unlock</h3>
+      <label class="co-label" for="co-tx">Solana transaction signature</label>
+      <input type="text" id="co-tx" class="co-input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="e.g. 5Kj3…  (from your wallet's transaction details)">
+      <button type="button" class="btn btn-primary btn-block" id="co-verify">Verify &amp; Unlock Instant Download</button>
+      <div id="co-status" class="co-status" role="status" aria-live="polite" hidden></div>
+      <div id="co-download-wrap" hidden></div>
+      <div id="co-fallback" class="co-fallback" hidden></div>
+      <p class="muted small">Payment is checked on the public Solana blockchain. Need help? Email <a href="mailto:h3vvhbmr+clearats@mail.grokbot.com">h3vvhbmr+clearats@mail.grokbot.com</a>.</p>
+    </div>
+
+    <div class="co-panel" role="tabpanel" id="co-panel-card" aria-labelledby="co-tab-card" hidden>
+      <p class="co-text">Card &amp; Apple Pay checkout is being finalized. Lock in the $29 launch price (normally $59) and we'll send your instant card checkout link as soon as it goes live.</p>
+      <a class="btn btn-primary btn-lg btn-block" id="co-card-mail" href="mailto:h3vvhbmr+clearats@mail.grokbot.com?subject=ClearATS%20%2429%20Card%20Checkout&amp;body=Hi%20ClearATS%2C%20please%20send%20me%20the%20%2429%20card%20checkout%20link%20for%20the%202027%20Career%20Toolkit.">Lock in $29 — Request Card Checkout Link</a>
+      <div class="co-addr-row">
+        <code id="co-email" class="co-addr">h3vvhbmr+clearats@mail.grokbot.com</code>
+        <button type="button" class="btn btn-secondary btn-sm" id="co-copy-email">Copy Email</button>
+      </div>
+      <p class="muted small">Prefer instant delivery? Pay with USDC or SOL on the Crypto tab.</p>
+    </div>
+  </div>
+</div>
 <script src="app.js"></script>
 </body>
 </html>

@@ -420,11 +420,6 @@
     dz.addEventListener("drop", function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; loadFile(f); });
     window.addEventListener("dragover", function (e) { e.preventDefault(); });
     window.addEventListener("drop", function (e) { e.preventDefault(); });
-    var checkout = $("checkout-btn");
-    checkout.addEventListener("click", function (e) {
-      var href = checkout.getAttribute("href") || "";
-      if (href === "#checkout-setup" || href === "") { e.preventDefault(); $("checkout-setup").classList.add("show"); }
-    });
     setCount();
   }
 
@@ -433,4 +428,254 @@
     window.ClearATS = { analyze: analyze, extractKeywords: extractKeywords, SAMPLE_RESUME: SAMPLE_RESUME, SAMPLE_JD: SAMPLE_JD };
   }
   if (typeof module !== "undefined" && module.exports) module.exports = { analyze: analyze };
+})();
+
+/* ===== ClearATS checkout modal (crypto instant + card waitlist) ===== */
+(function () {
+  "use strict";
+  var WALLET = "AqvY47ossjGr3XugMT29oPb2sPSZ3ocHJYTiZhX4JbEB";
+  var USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  var MIN_USDC = 28.5;
+  var MIN_SOL = 0.45;
+  // api.mainnet-beta.solana.com rejects browser (Origin) requests with 403, so the CORS-friendly public mainnet RPC is tried first.
+  var RPCS = ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"];
+  var SUPPORT = "h3vvhbmr+clearats@mail.grokbot.com";
+  var DL_KEY = "clearats_unlocked_v1";
+  // Download location is assembled only after on-chain verification succeeds.
+  function dlUrl() { return "./" + ["downloads", ["clearats", "2027", "toolkit", "9f4c2e"].join("-") + ".zip"].join("/"); }
+
+  function $(id) { return document.getElementById(id); }
+  var lastFocus = null;
+
+  function copyText(text, btn) {
+    function done(ok) {
+      var orig = btn.getAttribute("data-label") || btn.textContent;
+      btn.setAttribute("data-label", orig);
+      btn.textContent = ok ? "Copied!" : "Copy failed";
+      setTimeout(function () { btn.textContent = orig; }, 1800);
+    }
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta); done(ok);
+      } catch (e) { done(false); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    } else fallback();
+  }
+
+  function setTab(which) {
+    ["crypto", "card"].forEach(function (k) {
+      var tab = $("co-tab-" + k), panel = $("co-panel-" + k), on = k === which;
+      tab.classList.toggle("active", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+      tab.tabIndex = on ? 0 : -1;
+      panel.hidden = !on;
+    });
+  }
+
+  function openModal(e) {
+    if (e) e.preventDefault();
+    var m = $("checkout-modal");
+    lastFocus = document.activeElement;
+    m.hidden = false;
+    document.body.classList.add("co-open");
+    setTab("crypto");
+    restoreUnlock();
+    fetchSolPrice();
+    setTimeout(function () { $("co-close").focus(); }, 30);
+  }
+  function closeModal() {
+    $("checkout-modal").hidden = true;
+    document.body.classList.remove("co-open");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  var priceFetched = false;
+  function fetchSolPrice() {
+    if (priceFetched) return;
+    priceFetched = true;
+    try {
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var t = ctrl ? setTimeout(function () { ctrl.abort(); }, 6000) : null;
+      fetch("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd", ctrl ? { signal: ctrl.signal } : {})
+        .then(function (r) { if (!r.ok) throw new Error("price " + r.status); return r.json(); })
+        .then(function (j) {
+          if (t) clearTimeout(t);
+          var p = j && j.solana && Number(j.solana.usd);
+          if (p > 0) $("co-sol-equiv").textContent = "or ≈ " + (29 / p).toFixed(3) + " SOL ($29 worth of SOL)";
+        })
+        .catch(function () { priceFetched = false; });
+    } catch (e) { priceFetched = false; }
+  }
+
+  function status(kind, msg) {
+    var s = $("co-status");
+    s.hidden = !msg;
+    s.className = "co-status " + kind;
+    s.textContent = msg || "";
+  }
+
+  function showDownload() {
+    var w = $("co-download-wrap");
+    w.innerHTML = "";
+    var a = document.createElement("a");
+    a.className = "btn co-download";
+    a.id = "co-download";
+    a.href = dlUrl();
+    a.setAttribute("download", "ClearATS-2027-Career-Toolkit.zip");
+    a.textContent = "Download ClearATS 2027 Career Toolkit (.zip)";
+    w.appendChild(a);
+    w.hidden = false;
+    $("co-fallback").hidden = true;
+  }
+
+  function restoreUnlock() {
+    try { if (localStorage.getItem(DL_KEY) === "1") { status("success", "Payment verified. Your download is ready."); showDownload(); } } catch (e) {}
+  }
+
+  function showFallback(sig) {
+    var f = $("co-fallback");
+    f.innerHTML = "";
+    var p = document.createElement("p");
+    p.textContent = "We couldn't reach the Solana network right now. Email us your transaction signature and we'll send your download right away.";
+    var a = document.createElement("a");
+    a.className = "btn btn-secondary btn-block";
+    a.id = "co-fallback-mail";
+    a.href = "mailto:" + SUPPORT + "?subject=" + encodeURIComponent("ClearATS payment verification") +
+      "&body=" + encodeURIComponent("Hi ClearATS, here is my Solana transaction signature for the 2027 Career Toolkit:\n\n" + (sig || ""));
+    a.textContent = "Email transaction signature for manual delivery";
+    f.appendChild(p); f.appendChild(a);
+    f.hidden = false;
+  }
+
+  function rpc(url, sig) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var t = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTransaction", params: [sig, { encoding: "jsonParsed", commitment: "confirmed", maxSupportedTransactionVersion: 0 }] }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (t) clearTimeout(t);
+      if (!r.ok) { var err = new Error("rpc http " + r.status); err.network = true; throw err; }
+      return r.json();
+    }, function (e) { if (t) clearTimeout(t); e.network = true; throw e; }).then(function (j) {
+      if (j && j.error) {
+        var code = j.error.code;
+        if (code === -32602) return { result: null, invalid: true };
+        var er = new Error(j.error.message || "rpc error"); er.network = true; throw er;
+      }
+      return j;
+    });
+  }
+
+  function checkPayment(tx) {
+    var meta = tx.meta;
+    if (!meta) return { ok: false, reason: "Transaction details are unavailable yet. Wait a few seconds and try again." };
+    if (meta.err !== null && meta.err !== undefined) return { ok: false, reason: "That transaction failed on-chain, so no payment was received." };
+
+    function sum(list) {
+      var total = 0;
+      (list || []).forEach(function (b) {
+        if (b && b.mint === USDC_MINT && b.owner === WALLET) {
+          var ui = b.uiTokenAmount || {};
+          total += ui.uiAmountString !== undefined ? Number(ui.uiAmountString) : Number(ui.uiAmount || 0);
+        }
+      });
+      return total;
+    }
+    var usdc = sum(meta.postTokenBalances) - sum(meta.preTokenBalances);
+    if (usdc >= MIN_USDC) return { ok: true, via: usdc.toFixed(2) + " USDC" };
+
+    var keys = (tx.transaction && tx.transaction.message && tx.transaction.message.accountKeys) || [];
+    var idx = -1;
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if ((typeof k === "string" ? k : k && k.pubkey) === WALLET) { idx = i; break; }
+    }
+    if (idx >= 0 && meta.preBalances && meta.postBalances) {
+      var sol = (meta.postBalances[idx] - meta.preBalances[idx]) / 1e9;
+      if (sol >= MIN_SOL) return { ok: true, via: sol.toFixed(4) + " SOL" };
+      if (sol > 0) return { ok: false, reason: "This transaction sent " + sol.toFixed(4) + " SOL to the wallet, which is below the required amount ($29)." };
+    }
+    if (usdc > 0) return { ok: false, reason: "This transaction sent " + usdc.toFixed(2) + " USDC to the wallet, which is below the required 29 USDC." };
+    return { ok: false, reason: "No payment of 29 USDC (or equivalent SOL) to the ClearATS wallet was found in this transaction." };
+  }
+
+  function verify() {
+    var input = $("co-tx");
+    var raw = (input.value || "").trim();
+    var m = raw.match(/(?:tx\/|signature=)([1-9A-HJ-NP-Za-km-z]{64,90})/);
+    if (m) raw = m[1];
+    input.classList.remove("invalid");
+    $("co-fallback").hidden = true;
+    if (!raw) { input.classList.add("invalid"); status("error", "Please paste your Solana transaction signature."); return; }
+    if (!/^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(raw)) {
+      input.classList.add("invalid");
+      status("error", "That doesn't look like a valid Solana transaction signature. It should be about 87–88 letters and numbers (no spaces). Copy it from your wallet's transaction details.");
+      return;
+    }
+    var btn = $("co-verify");
+    btn.disabled = true; btn.textContent = "Verifying on Solana…";
+    status("info", "Checking the transaction on Solana mainnet…");
+
+    function finish() { btn.disabled = false; btn.textContent = "Verify & Unlock Instant Download"; }
+
+    function attempt(i) {
+      if (i >= RPCS.length) {
+        finish();
+        status("error", "We couldn't reach the Solana network to verify your payment. Your payment is safe — use the email option below.");
+        showFallback(raw);
+        return;
+      }
+      rpc(RPCS[i], raw).then(function (j) {
+        if (j.invalid) { finish(); input.classList.add("invalid"); status("error", "That transaction signature is not valid."); return; }
+        var tx = j.result;
+        if (!tx) {
+          finish();
+          status("error", "Transaction not found on Solana mainnet yet. If you just paid, wait ~30 seconds and try again, and make sure you copied the transaction signature (not a wallet address).");
+          return;
+        }
+        var res = checkPayment(tx);
+        finish();
+        if (res.ok) {
+          status("success", "Payment verified (" + res.via + "). Thank you! Your download is ready.");
+          try { localStorage.setItem(DL_KEY, "1"); } catch (e) {}
+          showDownload();
+        } else {
+          status("error", res.reason);
+        }
+      }, function () { attempt(i + 1); });
+    }
+    attempt(0);
+  }
+
+  function initCheckout() {
+    if (!$("checkout-modal")) return;
+    var triggers = document.querySelectorAll("#checkout-btn, [data-checkout], a[href='#checkout'], a[href='#checkout-setup']");
+    Array.prototype.forEach.call(triggers, function (el) { el.addEventListener("click", openModal); });
+    $("co-close").addEventListener("click", closeModal);
+    $("checkout-modal").addEventListener("click", function (e) { if (e.target === $("checkout-modal")) closeModal(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("checkout-modal").hidden) closeModal(); });
+    $("co-tab-crypto").addEventListener("click", function () { setTab("crypto"); });
+    $("co-tab-card").addEventListener("click", function () { setTab("card"); });
+    document.querySelector(".co-tabs").addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { var next = $("co-tab-crypto").classList.contains("active") ? "card" : "crypto"; setTab(next); $("co-tab-" + next).focus(); }
+    });
+    $("co-copy-addr").addEventListener("click", function () { copyText(WALLET, this); });
+    $("co-copy-email").addEventListener("click", function () { copyText(SUPPORT, this); });
+    $("co-verify").addEventListener("click", verify);
+    $("co-tx").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); verify(); } });
+    if (location.hash === "#checkout") openModal();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initCheckout); else initCheckout();
+  window.ClearATSCheckout = { checkPayment: checkPayment };
 })();
